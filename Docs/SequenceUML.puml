@@ -1,0 +1,31 @@
+@startuml
+title Внесение поставщика в систему
+
+actor Purchaser
+participant Web
+participant Gateway
+participant Procurement
+database PG
+
+Purchaser -> Web: посмотреть список поставщиков
+Web -> Gateway ++: посмотреть список поставщиков
+Gateway -> Procurement ++: GET /procurements/suppliers
+Procurement --> Gateway: список поставщиков
+deactivate Procurement
+Gateway --> Web: список поставщиков
+deactivate Gateway
+Web --> Purchaser: список передан
+
+Purchaser -> Web: Заполнить форму поставщика
+Web -> Gateway ++: POST /procurement/suppliers
+Gateway -> Procurement ++: создать поставщика
+Procurement -> PG ++: INSERT INTO suppliers
+PG --> Procurement: успех, new id
+deactivate PG
+Procurement --> Gateway: supplierId: 101
+deactivate Procurement
+Gateway --> Web: поставщик добавлен
+deactivate Gateway
+Web --> Purchaser: Поставщик добавлен
+
+@enduml
