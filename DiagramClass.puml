@@ -1,0 +1,82 @@
+@startuml
+
+class "Работник" as Employee {
+  -id: int
+  - name: string
+  - adress: string
+  + calculatePay
+  + calculatePay(): double
+  + getPaymentDate(): Date
+}
+
+class "Отчет о выполненной работе" as WorkReport {
+- periodStart: Date
+  - periodEnd: Date
+  + addTimeCard(tc: TimeCard)
+  + addSalesReceipt(sr: SalesReceipt)
+}
+
+class "Количество отработнных часов" as TimeCard {
+  - date: Date
+  - hours: double
+}
+
+class "Информация по заказам" as SalesReceipt {
+  - date: Date
+  - amount: double
+  - type: string
+}
+
+abstract class "Платежная классификация" as PaymentClassification {
+  + calculatePay(employee: Employee): double
+}
+
+class "Почасовая оплата" as HourlyClassification {
+  - hourlyRate: double
+  + addTimeCard(timeCard: TimeCard)
+  + calculatePay(): double
+}
+
+class "Фиксированная оплата" as SalariedClassification {
+  - monthlySalary: double
+  + calculatePay(): double
+}
+
+class "Процент от продаж" as CommissionedClassification {
+  - commissionRate: double
+  + addSalesReceipt(receipt: SalesReceipt)
+  + calculatePay(): double
+}
+
+abstract class "Способ оплаты" as PaymentMethod {
+  + pay(employee: Employee, paycheck: Paycheck)
+}
+
+class "Чек на оплату" as Paycheck {
+  - startDate: Date
+  - endDate: Date
+  - grossPay: double
+  - deductions: double
+  - netPay: double
+}
+
+class "Запрос на перечисление" as PaymentRequest {
+  - amount: double
+  - targetAccount: string
+  - date: Date
+}
+
+Employee "1" --> "1" PaymentClassification
+Employee "1" --> "1" PaymentMethod
+HourlyClassification -up-|> PaymentClassification
+SalariedClassification --|> PaymentClassification
+CommissionedClassification -up-|> PaymentClassification
+HourlyClassification "1" -right-> "0..*" TimeCard
+CommissionedClassification "1" --> "0..*" SalesReceipt
+Employee "1" --> "1" WorkReport
+WorkReport "1" --> "0..*" TimeCard
+WorkReport "1" -left-> "0..*" SalesReceipt
+PaymentAdministrator ..> PaymentRequest : creates
+PaymentAdministrator ..> Paycheck : creates
+PaymentAdministrator ..> PaymentMethod: takes
+@enduml

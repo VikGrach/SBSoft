@@ -1,0 +1,29 @@
+@startuml
+left to right direction
+actor "Работник" as Employee
+actor "Платежный администратор" as Admin
+actor "Руководитель департамента" as Head
+
+rectangle "Автоматизация начисления и выплаты зарплаты" {
+  usecase "Предоставить табель" as UC1
+  usecase "Предоставить данные о продажах" as UC2
+  usecase "Выбрать способ оплаты" as UC3
+  usecase "Установить комиссионные" as UC4
+  usecase "Начислить зарплату" as UC5
+  usecase "Выплатить зарплату" as UC6
+  usecase "Сформировать запрос в банк" as UC7
+  usecase "Создать чек" as UC8
+
+  Employee --> UC1
+  Employee --> UC2
+  Employee --> UC3
+  Head --> UC4
+  Admin --> UC5
+  Admin --> UC6
+  Admin --> UC7
+  Admin --> UC8
+
+  UC6 ..> UC7 : include
+  UC6 ..> UC8 : include
+}
+@enduml
